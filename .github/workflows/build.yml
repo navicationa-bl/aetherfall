@@ -15,11 +15,12 @@ jobs:
         with: { lfs: true }
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 21 }
-      - uses: android-actions/setup-android@v3
-      - name: Android SDK paketleri
-        run: sdkmanager "build-tools;36.1.0" "platforms;android-36" "platform-tools"
+      - name: Android SDK paketleri (runner'da hazır SDK)
+        run: |
+          echo "ANDROID_SDK_ROOT=$ANDROID_HOME" >> $GITHUB_ENV
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "build-tools;36.1.0" "platforms;android-36" "platform-tools" > /dev/null
       - name: Disk alanı aç
-        run: sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost "$AGENT_TOOLSDIRECTORY" || true
+        run: sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost /usr/local/.ghcup || true
       - name: Godot ve şablonları indir
         run: |
           wget -q "https://downloads.godotengine.org/?version=${GODOT_VERSION}&flavor=stable&slug=linux.x86_64.zip&platform=linux.64" -O godot.zip
@@ -31,7 +32,7 @@ jobs:
           keytool -genkeypair -keystore debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
           ./godot --headless --editor --quit --path . || true
           for f in ~/.config/godot/editor_settings-*.tres; do
-            echo "export/android/android_sdk_path = \"$ANDROID_SDK_ROOT\"" >> "$f"
+            echo "export/android/android_sdk_path = \"$ANDROID_HOME\"" >> "$f"
             echo "export/android/java_sdk_path = \"$JAVA_HOME\"" >> "$f"
             echo "export/android/debug_keystore = \"$PWD/debug.keystore\"" >> "$f"
             echo "export/android/debug_keystore_user = \"androiddebugkey\"" >> "$f"
