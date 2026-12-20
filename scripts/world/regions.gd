@@ -88,6 +88,9 @@ func build_outpost(parent: Node) -> void:
 			tiles.append(Transform3D(Basis.IDENTITY, Vector3(i * 4.0, y + 0.03, j * 4.0)))
 	var floor_node = Node3D.new(); root.add_child(floor_node)
 	Kit.multimesh(floor_node, SF + "Platform_Simple.gltf", tiles, 0.0, false)
+	var floor_mat := StandardMaterial3D.new(); floor_mat.albedo_texture = load("res://assets/env/tex/concrete_diff.jpg"); floor_mat.normal_enabled = true; floor_mat.normal_texture = load("res://assets/env/tex/concrete_nor.jpg")
+	floor_mat.uv1_triplanar = true; floor_mat.uv1_world_triplanar = true; floor_mat.uv1_scale = Vector3(0.12, 0.12, 0.12); floor_mat.albedo_color = Color(0.62, 0.64, 0.68); floor_mat.roughness = 0.8; floor_mat.metallic = 0.2
+	for c in floor_node.get_children(): (c as GeometryInstance3D).material_override = floor_mat
 	# HQ and hangars
 	sci_building(root, Vector3(0, y, -22), 6, 3, 3)
 	sci_building(root, Vector3(-34, y, -10), 4, 4, 2)
@@ -117,7 +120,8 @@ func build_outpost(parent: Node) -> void:
 	var pad = _place_centered(root, SF + "Platform_Round1.gltf", Vector3(40, y + 0.05, -40), 0.0, Vector3(2.2, 1, 2.2))
 	for a in 6:
 		var p = Vector3(cos(a * TAU / 6) * 62, 0, sin(a * TAU / 6) * 62)
-		var fl = Kit.spawn(root, PH + "flood_lights/flood_lights.gltf", Vector3(p.x, Terrain.height_at(O.x + p.x, O.z + p.z), p.z), -a * TAU / 6 + PI * 0.5, 2.5)
+		var fl = Kit.spawn(root, SF + "Column_Round.gltf", Vector3(p.x, Terrain.height_at(O.x + p.x, O.z + p.z), p.z), 0.0, 1.4)
+		var lamp = MeshInstance3D.new(); var lb = BoxMesh.new(); lb.size = Vector3(1.6, 0.4, 0.8); lamp.mesh = lb; lamp.material_override = _emissive(Color(1, 0.95, 0.8), 4.0); lamp.position = Vector3(p.x, Terrain.height_at(O.x + p.x, O.z + p.z) + 7.2, p.z); root.add_child(lamp)
 		_omni(root, p + Vector3(0, Terrain.height_at(O.x + p.x, O.z + p.z) + 7, 0), Color(1.0, 0.92, 0.75), 30.0, 3.0)
 	# perimeter barriers
 	for a in 48:
@@ -208,7 +212,7 @@ func _neon(parent: Node, pos: Vector3, rot: float) -> void:
 	var words = [["HALCYON", Color(1.0, 0.3, 0.85)], ["AETHER·NET", Color(0.3, 0.97, 1.0)], ["NOODLE 24", Color(1.0, 0.7, 0.3)], ["ARGENT BANK", Color(0.8, 0.85, 1.0)], ["VOLT", Color(0.5, 1.0, 0.4)], ["RIFT CAFE", Color(1.0, 0.35, 0.35)], ["MERIDIAN", Color(0.35, 0.7, 1.0)]]
 	var w: Array = words[rng.randi() % words.size()]
 	var t = MeshInstance3D.new(); var tm = TextMesh.new(); tm.text = w[0]; tm.font_size = 64; tm.pixel_size = 0.04; tm.depth = 0.15; t.mesh = tm
-	t.material_override = _emissive(w[1], 6.0); t.position = pos; t.rotation.y = rot
+	var nm = _emissive(w[1], 6.0); nm.cull_mode = BaseMaterial3D.CULL_BACK; t.material_override = nm; t.position = pos; t.rotation.y = rot
 	parent.add_child(t)
 
 func _build_plaza(root: Node, c: Vector3) -> void:

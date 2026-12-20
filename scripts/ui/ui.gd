@@ -106,7 +106,7 @@ func build_hud() -> void:
 	minimap = Control.new(); minimap.custom_minimum_size = Vector2(210, 210); minimap.size = Vector2(210, 210); _anchor(minimap, Control.PRESET_TOP_RIGHT, Vector2(-230, 20)); minimap.draw.connect(_draw_minimap); minimap.mouse_filter = Control.MOUSE_FILTER_IGNORE; hud.add_child(minimap)
 	_make_map_texture()
 	# menu buttons
-	var hb = HBoxContainer.new(); _anchor(hb, Control.PRESET_TOP_RIGHT, Vector2(-640, 24)); hb.add_theme_constant_override("separation", 6); hud.add_child(hb)
+	var hb = HBoxContainer.new(); _anchor(hb, Control.PRESET_BOTTOM_LEFT, Vector2(20, -60)); hb.add_theme_constant_override("separation", 6); hud.add_child(hb)
 	for b in [["Karakter", "character"], ["Harita", "map"], ["Envanter", "inventory"], ["Hikâye", "story"], ["İnşa", "build"], ["Menü", "settings"]]:
 		var bt = _btn(b[0], _hud_btn.bind(b[1]), 15); hb.add_child(bt)
 	# party
@@ -163,20 +163,17 @@ func _make_map_texture() -> void:
 func w2m(x: float, z: float, S: float) -> Vector2: return Vector2((x / Layout.SIZE + 0.5) * S, (z / Layout.SIZE + 0.5) * S)
 
 func _draw_minimap() -> void:
-	var W = 210.0; var c = Vector2(W, W) * 0.5; var p: Vector3 = game.player.global_position
-	var zoom = 5.0; var S = 256.0 * zoom / 256.0 * Layout.SIZE / Layout.SIZE * 1.0
-	var scale_ = 4.2 # pixels per world unit*?
-	var ppu = W / 220.0 # minimap shows ~220m
-	minimap.draw_circle(c, W * 0.5 + 3, Color(1, 1, 1, 0.35)); minimap.draw_circle(c, W * 0.5, Color(0.06, 0.07, 0.1))
-	# texture region
-	var tex_ppu = 256.0 / Layout.SIZE
-	var src_size = Vector2(220, 220) * tex_ppu
-	var src = Rect2(w2m(p.x, p.z, 256.0) - src_size * 0.5, src_size)
-	minimap.draw_set_transform(c, game.cam_yaw - PI + PI, Vector2.ONE)
-	minimap.draw_texture_rect_region(map_img, Rect2(-Vector2(W, W) * 0.5, Vector2(W, W)), src)
-	var dot = func(x: float, z: float, col: Color, r := 4.0):
-		var v = (Vector2(x - p.x, z - p.z)) * ppu
-		if v.length() < W * 0.5 - 4: minimap.draw_circle(v, r, col)
+	var W := 210.0; var p: Vector3 = game.player.global_position
+	var view := 240.0 # metres shown
+	var ppu := W / view
+	minimap.draw_rect(Rect2(Vector2(-3, -3), Vector2(W + 6, W + 6)), Color(1, 1, 1, 0.35))
+	var tex_ppu := 256.0 / Layout.SIZE
+	var src := Rect2(w2m(p.x, p.z, 256.0) - Vector2(view, view) * tex_ppu * 0.5, Vector2(view, view) * tex_ppu)
+	minimap.draw_texture_rect_region(map_img, Rect2(Vector2.ZERO, Vector2(W, W)), src)
+	var c := Vector2(W, W) * 0.5
+	var dot := func(x: float, z: float, col: Color, r := 4.0):
+		var v := c + Vector2(x - p.x, z - p.z) * ppu
+		if v.x > 2 and v.y > 2 and v.x < W - 2 and v.y < W - 2: minimap.draw_circle(v, r, col)
 	for w in game.world.waypoints: dot.call(w.pos.x, w.pos.z, CYAN if game.active_waypoints.has(w.id) else Color(0.4, 0.4, 0.5), 5.0)
 	for r in game.world.rifts: if not game.closed_rifts.has(r.id): dot.call(r.pos.x, r.pos.z, Color(0.7, 0.45, 1), 5.0)
 	for n in game.npcs: dot.call(n.pos.x, n.pos.z, Color(0.5, 1, 0.6), 3.5)
@@ -185,14 +182,16 @@ func _draw_minimap() -> void:
 	for pr in game.net.peers.values(): dot.call(pr.node.global_position.x, pr.node.global_position.z, CYAN, 4.0)
 	var tg = game.story.target
 	if tg:
-		var v = Vector2(tg.x - p.x, tg.z - p.z) * ppu
-		if v.length() > W * 0.5 - 8: v = v.normalized() * (W * 0.5 - 8)
-		minimap.draw_circle(v, 6, ACC)
-	minimap.draw_set_transform(c, 0, Vector2.ONE)
-	var a = game.player.rotation.y - game.cam_yaw
-	var pts = PackedVector2Array([Vector2(0, -10).rotated(-a), Vector2(7, 7).rotated(-a), Vector2(0, 3).rotated(-a), Vector2(-7, 7).rotated(-a)])
+		var v := Vector2(tg.x - p.x, tg.z - p.z) * ppu
+		var lim := W * 0.5 - 8
+		if absf(v.x) > lim or absf(v.y) > lim: v = v / maxf(absf(v.x), absf(v.y)) * lim
+		minimap.draw_circle(c + v, 6, ACC)
+	var a: float = -game.player.rotation.y
+	var pts := PackedVector2Array([c + Vector2(0, -10).rotated(a), c + Vector2(7, 7).rotated(a), c + Vector2(0, 3).rotated(a), c + Vector2(-7, 7).rotated(a)])
 	minimap.draw_colored_polygon(pts, ACC)
-	minimap.draw_string(ThemeDB.fallback_font, Vector2(-5, 0) + Vector2(0, -1).rotated(game.cam_yaw) * (W * 0.5 - 12) + Vector2(0, 5), "K", HORIZONTAL_ALIGNMENT_LEFT, -1, 14)
+	var cf := Vector2(-sin(game.cam_yaw), -cos(game.cam_yaw))
+	minimap.draw_line(c, c + cf * 26.0, Color(1, 1, 1, 0.5), 2.0)
+	minimap.draw_string(ThemeDB.fallback_font, Vector2(W * 0.5 - 5, 16), "K", HORIZONTAL_ALIGNMENT_LEFT, -1, 14)
 
 func build_party_hud() -> void:
 	if party_box == null: return
@@ -290,9 +289,11 @@ func _flash_text(text: String, col: Color, size: int, dur: float) -> void:
 	l.modulate.a = 0.0; var tw = create_tween(); tw.tween_property(l, "modulate:a", 1.0, 0.15); tw.tween_interval(dur); tw.tween_property(l, "modulate:a", 0.0, 0.4); tw.tween_callback(l.queue_free)
 func perfect_dodge() -> void: _flash_text("YARIK ZAMANI", Color(0.85, 0.7, 1), 56, 1.2)
 func chapter_card(title: String) -> void: if hud: _flash_text(title, Color(0.95, 0.95, 1), 46, 2.8)
+var _tut_panel: Control
 func tutorial(text: String) -> void:
 	if hud == null: return
-	var p = _panel(); var l = _lbl(text, 17); l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; l.custom_minimum_size = Vector2(700, 0); l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; p.add_child(l)
+	if _tut_panel and is_instance_valid(_tut_panel): _tut_panel.queue_free()
+	var p = _panel(); _tut_panel = p; var l = _lbl(text, 17); l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; l.custom_minimum_size = Vector2(700, 0); l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; p.add_child(l)
 	p.position = Vector2(root.size.x * 0.5 - 370, 190); p.mouse_filter = Control.MOUSE_FILTER_IGNORE; hud.add_child(p)
 	var tw = create_tween(); tw.tween_interval(9.0); tw.tween_property(p, "modulate:a", 0.0, 0.6); tw.tween_callback(p.queue_free)
 func ult_cutin(u) -> void:

@@ -5,6 +5,12 @@ Takım değiştirmeli hızlı dövüş, 4 kişilik takımın birlikte savaştı�
 
 > Özgün bir projedir: karakter isimleri, dünya, hikâye ve sistemler bu oyun için yazılmıştır. Hazır modeller serbest lisanslı kaynaklardan gelir (bkz. [CREDITS.md](CREDITS.md)).
 
+![Dövüş](docs/combat.png)
+
+| Neo-Halcyon (gece) | Argent Sarayı | Meridyen Ağı |
+|---|---|---|
+| ![](docs/city_night.png) | ![](docs/palace.png) | ![](docs/factory.png) |
+
 ## İndir ve oyna
 [**Releases**](../../releases) sayfasından:
 - **Windows:** `Aetherfall-Windows.zip` → çıkart → `Aetherfall.exe`

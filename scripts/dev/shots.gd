@@ -4,7 +4,7 @@ var game
 var i = 0
 var f = 0
 var list = [
-	["outpost_day", Vector3(6, 0, -14), 10.0, 2.6, 0.25, ""],
+	["outpost_day", Vector3(10, 0, 4), 10.0, 0.3, 0.22, ""],
 	["combat", Vector3(4, 0, -60), 16.5, 0.6, 0.2, "fight"],
 	["city_night", Vector3(292, 0, 0), 21.0, PI, 0.12, ""],
 	["palace", Vector3(-280, 0, -200), 17.6, 0.0, 0.15, ""],

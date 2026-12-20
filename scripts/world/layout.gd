@@ -9,7 +9,7 @@ const PALACE := {"name": "Argent Sarayı", "x": -280.0, "z": -260.0, "r": 75.0, 
 const WILDS := {"name": "Kül Sınırı", "x": -150.0, "z": 210.0}
 const LAKE := {"name": "Ayna Gölü", "x": 170.0, "z": 230.0, "r": 65.0}
 const FIELD := {"x0": -48.0, "z0": 36.0, "w": 48, "h": 24, "tile": 2.0} # factory grid (tiles)
-const SPAWN := Vector3(6, 0, -18)
+const SPAWN := Vector3(10, 0, 4)
 
 const WAYPOINTS := [
 	{"id": "wp_outpost", "name": "Meridyen Karakolu", "x": 14.0, "z": -24.0},

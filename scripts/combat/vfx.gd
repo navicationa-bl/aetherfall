@@ -8,6 +8,9 @@ var spark_mat: StandardMaterial3D
 func _ready() -> void:
 	spark_mat = StandardMaterial3D.new(); spark_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; spark_mat.vertex_color_use_as_albedo = true
 	spark_mat.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES; spark_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; spark_mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	var gt = GradientTexture2D.new(); gt.fill = GradientTexture2D.FILL_RADIAL; gt.fill_from = Vector2(0.5, 0.5); gt.fill_to = Vector2(1.0, 0.5); gt.width = 64; gt.height = 64
+	var g = Gradient.new(); g.set_color(0, Color(1, 1, 1, 1)); g.set_color(1, Color(1, 1, 1, 0)); g.add_point(0.35, Color(1, 1, 1, 0.6)); gt.gradient = g
+	spark_mat.albedo_texture = gt; spark_mat.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
 
 func _add(n: Node3D, dur: float, upd: Callable) -> void:
 	add_child(n); effects.append([n, 0.0, dur, upd])

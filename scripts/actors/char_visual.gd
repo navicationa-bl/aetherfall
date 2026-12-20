@@ -55,8 +55,8 @@ func _attach_weapon(kind: String) -> void:
 		"sword", "greatsword":
 			var s = 1.0 if kind == "sword" else 1.75
 			var w = Kit.spawn(weapon_root, "res://assets/kits/props/Sword_Bronze.gltf", Vector3(0, -0.05 * s, 0), 0.0, s)
-			for mi in w.find_children("*", "MeshInstance3D", true, false): (mi as MeshInstance3D).material_override = _mat(Color(0.82, 0.84, 0.9) if kind == "sword" else Color(0.45, 0.47, 0.52))
-			var edge = MeshInstance3D.new(); var bm = BoxMesh.new(); bm.size = Vector3(0.02, 0.72 * s, 0.03); edge.mesh = bm; edge.material_override = glow_mat; edge.position = Vector3(0.05 * s, 0.5 * s, 0); weapon_root.add_child(edge)
+			var wm = _mat(Color(0.82, 0.84, 0.9) if kind == "sword" else Color(0.45, 0.47, 0.52)); wm.emission_enabled = true; wm.emission = glow_mat.albedo_color; wm.emission_energy_multiplier = 0.6
+			for mi in w.find_children("*", "MeshInstance3D", true, false): (mi as MeshInstance3D).material_override = wm
 			tip.position.y = 0.9 * s
 		"lance":
 			var shaft = MeshInstance3D.new(); var cm = CylinderMesh.new(); cm.top_radius = 0.022; cm.bottom_radius = 0.022; cm.height = 2.0; shaft.mesh = cm; shaft.material_override = _mat(Color(0.15, 0.17, 0.22), 0.6, 0.4); shaft.position.y = 0.4; weapon_root.add_child(shaft)
