@@ -16,18 +16,20 @@ jobs:
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 21 }
       - uses: android-actions/setup-android@v3
+      - name: Android SDK paketleri
+        run: sdkmanager "build-tools;36.1.0" "platforms;android-36" "platform-tools"
+      - name: Disk alanı aç
+        run: sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost "$AGENT_TOOLSDIRECTORY" || true
       - name: Godot ve şablonları indir
         run: |
           wget -q "https://downloads.godotengine.org/?version=${GODOT_VERSION}&flavor=stable&slug=linux.x86_64.zip&platform=linux.64" -O godot.zip
           unzip -q godot.zip && mv Godot_v${GODOT_VERSION}-stable_linux.x86_64 godot && chmod +x godot
           wget -q "https://downloads.godotengine.org/?version=${GODOT_VERSION}&flavor=stable&slug=export_templates.tpz&platform=templates" -O t.tpz
-          mkdir -p ~/.local/share/godot/export_templates/${GODOT_VERSION}.stable && unzip -q t.tpz && mv templates/* ~/.local/share/godot/export_templates/${GODOT_VERSION}.stable/
+          mkdir -p ~/.local/share/godot/export_templates/${GODOT_VERSION}.stable && unzip -q t.tpz && mv templates/* ~/.local/share/godot/export_templates/${GODOT_VERSION}.stable/ && rm -f t.tpz godot.zip
       - name: Android imza anahtarı ve SDK ayarları
         run: |
           keytool -genkeypair -keystore debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
-          export GODOT_ANDROID_KEYSTORE_DEBUG_PATH=$PWD/debug.keystore
           ./godot --headless --editor --quit --path . || true
-          CFG=~/.config/godot/editor_settings-4.tres; ls ~/.config/godot/ || true
           for f in ~/.config/godot/editor_settings-*.tres; do
             echo "export/android/android_sdk_path = \"$ANDROID_SDK_ROOT\"" >> "$f"
             echo "export/android/java_sdk_path = \"$JAVA_HOME\"" >> "$f"
