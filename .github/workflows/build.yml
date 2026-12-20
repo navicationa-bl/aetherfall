@@ -58,8 +58,14 @@ jobs:
             exports/macos/Aetherfall-macOS.zip
             exports/android/Aetherfall-Android.apk
       - uses: softprops/action-gh-release@v2
-        if: startsWith(github.ref, 'refs/tags/')
         with:
+          tag_name: ${{ github.ref_type == 'tag' && github.ref_name || 'v2.0.0' }}
+          name: "Aetherfall: Silver Meridian ${{ github.ref_type == 'tag' && github.ref_name || 'v2.0.0' }}"
+          target_commitish: ${{ github.sha }}
+          body: |
+            **Windows:** zip'i çıkart → `Aetherfall.exe`. **Linux:** tar.gz'yi çıkart → `./Aetherfall.x86_64`.
+            **Android:** APK'yı telefona yükle. **macOS:** imzasız; ilk açılışta sağ tık → Aç.
+            Ayrıntılar ve kontroller README'de.
           files: |
             exports/Aetherfall-Windows.zip
             exports/Aetherfall-Linux.tar.gz
