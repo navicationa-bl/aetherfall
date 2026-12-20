@@ -1,0 +1,65 @@
+name: Oyun sürümlerini derle (Windows / Linux / macOS / Android)
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+permissions:
+  contents: write
+env:
+  GODOT_VERSION: "4.8"
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { lfs: true }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - uses: android-actions/setup-android@v3
+      - name: Godot ve şablonları indir
+        run: |
+          wget -q "https://downloads.godotengine.org/?version=${GODOT_VERSION}&flavor=stable&slug=linux.x86_64.zip&platform=linux.64" -O godot.zip
+          unzip -q godot.zip && mv Godot_v${GODOT_VERSION}-stable_linux.x86_64 godot && chmod +x godot
+          wget -q "https://downloads.godotengine.org/?version=${GODOT_VERSION}&flavor=stable&slug=export_templates.tpz&platform=templates" -O t.tpz
+          mkdir -p ~/.local/share/godot/export_templates/${GODOT_VERSION}.stable && unzip -q t.tpz && mv templates/* ~/.local/share/godot/export_templates/${GODOT_VERSION}.stable/
+      - name: Android imza anahtarı ve SDK ayarları
+        run: |
+          keytool -genkeypair -keystore debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+          export GODOT_ANDROID_KEYSTORE_DEBUG_PATH=$PWD/debug.keystore
+          ./godot --headless --editor --quit --path . || true
+          CFG=~/.config/godot/editor_settings-4.tres; ls ~/.config/godot/ || true
+          for f in ~/.config/godot/editor_settings-*.tres; do
+            echo "export/android/android_sdk_path = \"$ANDROID_SDK_ROOT\"" >> "$f"
+            echo "export/android/java_sdk_path = \"$JAVA_HOME\"" >> "$f"
+            echo "export/android/debug_keystore = \"$PWD/debug.keystore\"" >> "$f"
+            echo "export/android/debug_keystore_user = \"androiddebugkey\"" >> "$f"
+            echo "export/android/debug_keystore_pass = \"android\"" >> "$f"
+          done
+      - name: İçe aktar
+        run: ./godot --headless --editor --quit --path . || true
+      - name: Dışa aktar
+        run: |
+          mkdir -p exports/windows exports/linux exports/android exports/macos
+          ./godot --headless --path . --export-release "Windows Desktop" exports/windows/Aetherfall.exe
+          ./godot --headless --path . --export-release "Linux" exports/linux/Aetherfall.x86_64
+          ./godot --headless --path . --export-release "macOS" exports/macos/Aetherfall-macOS.zip
+          ./godot --headless --path . --export-debug "Android" exports/android/Aetherfall-Android.apk
+          (cd exports/windows && zip -qr ../Aetherfall-Windows.zip .)
+          (cd exports/linux && tar czf ../Aetherfall-Linux.tar.gz .)
+          ls -la exports
+      - uses: actions/upload-artifact@v4
+        with:
+          name: aetherfall-builds
+          path: |
+            exports/Aetherfall-Windows.zip
+            exports/Aetherfall-Linux.tar.gz
+            exports/macos/Aetherfall-macOS.zip
+            exports/android/Aetherfall-Android.apk
+      - uses: softprops/action-gh-release@v2
+        if: startsWith(github.ref, 'refs/tags/')
+        with:
+          files: |
+            exports/Aetherfall-Windows.zip
+            exports/Aetherfall-Linux.tar.gz
+            exports/macos/Aetherfall-macOS.zip
+            exports/android/Aetherfall-Android.apk
