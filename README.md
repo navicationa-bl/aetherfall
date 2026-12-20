@@ -15,7 +15,7 @@ Takım değiştirmeli hızlı dövüş, 4 kişilik takımın birlikte savaştı�
 [**Releases**](../../releases) sayfasından:
 - **Windows:** `Aetherfall-Windows.zip` → çıkart → `Aetherfall.exe`
 - **Linux:** `Aetherfall-Linux.tar.gz` → çıkart → `./Aetherfall.x86_64`
-- **Android:** `Aetherfall-Android.apk` → telefona yükle (bilinmeyen kaynaklara izin ver)
+- **Android:** `Aetherfall-Android.apk` → telefona yükle (bilinmeyen kaynaklara izin ver). 32 ve 64-bit cihazlarda çalışır; kurulum için en az ~2 GB boş alan gerekir. "Uygulama yüklenmedi" hatasında Ayarlar → Güvenlik → Otomatik Engelleyici'yi (Samsung) geçici olarak kapat.
 - **macOS:** `Aetherfall-macOS.zip` (imzasız; ilk açılışta sağ tık → Aç)
 
 Önerilen: Vulkan destekli ekran kartı. Grafik kalitesi menüden ayarlanır (Düşük / Orta / Yüksek).
